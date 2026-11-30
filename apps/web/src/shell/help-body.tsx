@@ -104,7 +104,7 @@ const ACTIONS: HelpAction[] = [
     id: "switch",
     icon: "🌐",
     label: "Change network",
-    hint: "Pearl, Sapphire, Topaz or your own node. Each keeps its own desktop.",
+    hint: "Mainnet, Pearl, Staging or your own node. Each keeps its own desktop.",
     run: () => openRef("gno://_/settings/network"),
   },
 ];
@@ -215,7 +215,7 @@ export function HelpBody() {
               className="help-window__switch"
               onClick={() => setShowActions(true)}
             >
-              {allDone ? "Done — what can I try?" : "Skip to things to try"}
+              {allDone ? "Done. What can I try?" : "Skip to things to try"}
             </button>
           </div>
         </>
