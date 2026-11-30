@@ -1,6 +1,7 @@
 import { useHelpStore } from "./help-store";
 import { useShellStore } from "../store";
 import { focusOrReopen, openRef } from "./open-ref";
+import { suggestedRealmRef, suggestedRealmsFor } from "./suggested-realms";
 
 /** A thing to do, not a thing to read.
  *
@@ -161,7 +162,19 @@ export function HelpBody() {
   const setShowActions = useHelpStore((s) => s.setShowActions);
   const resetGuide = useHelpStore((s) => s.resetGuide);
 
+  const activeNetworkId = useShellStore((s) => s.activeNetworkId);
+
   const allDone = GUIDE.every((step) => done.includes(step.id));
+  // Only networks with a verified list get the section: an empty heading, or
+  // a mainnet list shown on a testnet where none of it resolves, is worse
+  // than no section at all.
+  const suggested: HelpAction[] = suggestedRealmsFor(activeNetworkId).map((realm) => ({
+    id: realm.path,
+    icon: "▸",
+    label: realm.label,
+    hint: realm.hint,
+    run: () => openRef(suggestedRealmRef(realm)),
+  }));
 
   return (
     <div className="help-window">
@@ -175,6 +188,12 @@ export function HelpBody() {
         <>
           <h3 className="help-window__heading">Try something</h3>
           <ActionList items={ACTIONS} onRun={(item) => item.run()} />
+          {suggested.length > 0 && (
+            <>
+              <h3 className="help-window__heading">Suggested apps</h3>
+              <ActionList items={suggested} onRun={(item) => item.run()} />
+            </>
+          )}
           <div className="help-window__footer">
             <button
               type="button"
