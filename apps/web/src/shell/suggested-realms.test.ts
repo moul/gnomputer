@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_NETWORKS } from "@gnomputer/networks";
+// The web app does not depend on @gnomputer/networks, so the ids are listed
+// here; keep them in step with packages/networks/src/default-networks.ts.
+const NETWORK_IDS = ["mainnet", "pearl", "staging", "gnodev"];
 import { SUGGESTED_REALMS, suggestedRealmRef, suggestedRealmsFor } from "./suggested-realms";
 
 // The list is hand-curated data, so the failures worth a test are the silent
@@ -7,7 +9,7 @@ import { SUGGESTED_REALMS, suggestedRealmRef, suggestedRealmsFor } from "./sugge
 // error, and a list keyed by a network id that does not exist is never shown.
 describe("SUGGESTED_REALMS", () => {
   it("keys every list by a real network id", () => {
-    const ids = DEFAULT_NETWORKS.map((n) => n.id);
+    const ids = NETWORK_IDS;
     for (const key of Object.keys(SUGGESTED_REALMS)) {
       expect(ids, key).toContain(key);
     }
