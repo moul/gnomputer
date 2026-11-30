@@ -49,7 +49,7 @@ export const EntityRefSchema = z.object({
   functionName: z.string().optional(),
   height: z.union([z.number(), z.literal("latest")]).optional(),
   lens: LensIdSchema.optional(),
-  query: z.record(z.union([z.string(), z.number(), z.boolean()])).optional(),
+  query: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
   adapterVersion: z.string().optional(),
 });
 export type EntityRef = z.infer<typeof EntityRefSchema>;

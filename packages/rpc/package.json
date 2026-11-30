@@ -17,11 +17,11 @@
     "@gnolang/tm2-rpc": "^1.0.0",
     "@gnomputer/core": "workspace:*",
     "@gnomputer/networks": "workspace:*",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "nock": "^14.0.16",
     "typescript": "^5.7.0",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.12"
   }
 }

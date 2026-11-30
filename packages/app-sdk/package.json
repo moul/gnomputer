@@ -12,17 +12,17 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@gnomputer/entities": "workspace:*",
     "@gnomputer/core": "workspace:*",
+    "@gnomputer/entities": "workspace:*",
+    "@gnomputer/lenses": "workspace:*",
     "@gnomputer/networks": "workspace:*",
     "@gnomputer/rpc": "workspace:*",
     "@gnomputer/storage": "workspace:*",
-    "@gnomputer/trails": "workspace:*",
-    "@gnomputer/lenses": "workspace:*"
+    "@gnomputer/trails": "workspace:*"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.0.0",
-    "vitest": "^3.2.7",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "vitest": "^4.1.12"
   }
 }
