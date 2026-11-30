@@ -173,7 +173,18 @@ export function HistoryWindow() {
         )}
 
         {steps.length === 0 ? (
-          <p className="state-line">Nothing visited yet on this Trail.</p>
+          // An empty list with a next step, not a dead end: the recents view
+          // of a launcher offers somewhere to start rather than a blank.
+          <p className="state-line">
+            Nothing visited yet on this Trail.{" "}
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => openRef("gno://_/realm/gno.land/r/gov/dao")}
+            >
+              Open GovDAO to start one
+            </button>
+          </p>
         ) : (
           <ul className="history-list">
             {steps
