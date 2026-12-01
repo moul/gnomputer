@@ -241,7 +241,13 @@ export default defineConfig({
       // lazy imports are not pulled in during unit tests, so those modules
       // count in the denominator without contributing covered lines, and a
       // branch that adds one reads about two points low.
-      thresholds: { lines: 32, statements: 32, functions: 46 },
+      //
+      // vitest 4 re-baseline: @vitest/coverage-v8 4 remaps through the AST,
+      // which changes what counts as a function. The same suite on the same
+      // code went from 47.07% of functions to 29.01% (466/1606), with lines
+      // and statements still above 32. That is a new ruler, not lost tests,
+      // so functions is reset just under the new measurement.
+      thresholds: { lines: 32, statements: 32, functions: 28 },
     },
   },
 });
