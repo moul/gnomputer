@@ -4,6 +4,12 @@ Notable user-facing changes to Gnomputer, most recent first. Dated by when
 they landed on `main`, not by PR number. The in-app "new version available"
 banner links here.
 
+- Favourites are visible before you have any. The Browser home used to hide
+  the section until the first star, and the star only appears once a realm is
+  open, so a new visitor had no way to find the feature. It now says what
+  favourites are, that the ☆ next to a realm's address adds one, and offers a
+  realm to start with. It goes away as soon as you star something.
+
 - Favourites tell you which of them moved. A starred realm now shows when it
   was last touched and how many recent calls it saw — so the list answers
   "what should I look at today?" instead of just being bookmarks. It counts
