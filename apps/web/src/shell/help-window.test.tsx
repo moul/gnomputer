@@ -57,7 +57,12 @@ beforeEach(() => {
   useShellStore.setState({ commandPaletteOpen: false });
 });
 
-afterEach(cleanup);
+// vitest 4 hands back the existing spy when a method is spied twice, so a
+// spy left in place carries its calls into the next test. Restore each time.
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("Help on a first visit", () => {
   it("opens itself, and records the visit so it will not do it again", async () => {

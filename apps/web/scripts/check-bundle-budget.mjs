@@ -40,7 +40,9 @@ const BUDGETS_KB = {
   // Was 130. Settings is lazy now (it carried seven tab components in the main
   // chunk only because the island dropdown imported the tab list from the same
   // module), which took index from 128.2KB to 111.3KB locally.
-  "index-*.js": 118,
+  // 118 to 120 on 2026-11-30: zod 4 (GHSA-mrhx-c7xc-m3w5, fixed only in 4.6.6)
+  // grew index from 104.3KB to 118.2KB gzipped. zod/mini is the way back down.
+  "index-*.js": 120,
   "vendor-*.js": 92,
   // Lowered from 185 after telling Rollup the chain-client packages are
   // side-effect-free: @gnolang/tm2-js-client ships no `sideEffects` field, so
