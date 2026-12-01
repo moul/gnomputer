@@ -4,8 +4,9 @@
 // pagination etc, e.g. /r/gov/dao:49). A per-address profile lives at
 // /u/<address> (confirmed via curl — 200, not gnoweb's generic error page).
 // gnoweb has no confirmed block-detail route, so that's intentionally not
-// covered here — Block Explorer instead links out to a network's
-// `explorerUrl` (e.g. mygnoscan) when one is configured.
+// covered here. Block Explorer instead links out to a network's
+// `explorerUrl` (gnoscope) when one is configured, through the explorer
+// builders at the bottom of this file.
 
 export function gnowebRealmUrl(gnowebUrl: string, packagePath: string, renderPath?: string): string {
   const pathAfterDomain = packagePath.replace(/^[^/]+\//, "");
@@ -45,4 +46,26 @@ export function gnowebTxLink(
  * against the real site before adding it back. */
 export function mygnoscanAddressUrl(explorerUrl: string, address: string): string {
   return `${explorerUrl}/address/${address}`;
+}
+
+// gnoscope's routes for one block and one transaction, checked against
+// gnoscope.com: /block/<height> and /tx/<hash> are server-rendered with their
+// own titles ("block 1 on gnoscope", "tx <hash> on gnoscope"), while
+// /blocks/, /txs/ and /transaction/ fall through to the generic home page.
+// Unscoped, for the same reason as the address page above.
+
+function explorerBase(explorerUrl: string): string {
+  return explorerUrl.replace(/\/+$/, "");
+}
+
+/** The explorer's page for one block. */
+export function explorerBlockUrl(explorerUrl: string, height: number): string {
+  return `${explorerBase(explorerUrl)}/block/${height}`;
+}
+
+/** The explorer's page for one transaction. The indexer hands hashes out as
+ * standard base64, so `+`, `/` and `=` are escaped: a raw `/` would split the
+ * path and a raw `+` can be read back as a space. */
+export function explorerTxUrl(explorerUrl: string, hash: string): string {
+  return `${explorerBase(explorerUrl)}/tx/${encodeURIComponent(hash)}`;
 }
