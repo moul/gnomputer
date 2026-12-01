@@ -1,10 +1,9 @@
-import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSdk } from "../sdk-context";
 import { useTrailRecorder } from "../use-trail-recorder";
 import { useRecentlyAddedPackages } from "../use-recently-added-packages";
 import { useRecentActivity } from "../use-recent-activity";
-import { useFavoriteActivity } from "../use-favorite-activity";
 import { Freshness } from "../shell/freshness";
 import { ErrorState } from "../shell/error-state";
 import { useRealmTabsStore, type RealmLens, type RealmTab } from "../shell/realm-tabs-store";
@@ -42,15 +41,11 @@ import { formatRealmLabel } from "../shell/format-realm-label";
 import { useRealmSuggestions } from "../shell/use-realm-suggestions";
 import { Combobox } from "../shell/combobox";
 import { smartTruncateRealmPath } from "../shell/smart-truncate-realm-path";
-import { useBrowserHomeStore } from "../shell/browser-home-store";
 import { useRealmChangeWatch, type RealmChange } from "../use-realm-change-watch";
 import { ShareLinkButton } from "../shell/share-link-button";
-import {
-  favoriteUri,
-  toggleFavorite,
-  useFavoriteRealms,
-  useFavorites,
-} from "../shell/favorites-store";
+import { favoriteUri, toggleFavorite, useFavorites } from "../shell/favorites-store";
+import { CollapsibleSection } from "./collapsible-section";
+import { FavoritesSection } from "./favorites-section";
 import { LensTabBar, type LensTabBarItem } from "../shell/lens-tab-bar";
 import { RenderNodeView } from "../shell/render-node-view";
 import { formatNumber } from "../format-number";
@@ -628,36 +623,6 @@ function ChangeBadge({ change, onDismiss }: { change: RealmChange; onDismiss: ()
   );
 }
 
-function CollapsibleSection({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: ReactNode;
-}) {
-  const collapsed = useBrowserHomeStore((s) => !!s.collapsed[id]);
-  const toggleSection = useBrowserHomeStore((s) => s.toggleSection);
-
-  return (
-    <section className="realm-browser-home__section" data-collapsed={collapsed}>
-      <button
-        type="button"
-        className="realm-browser-home__section-header"
-        onClick={() => toggleSection(id)}
-        aria-expanded={!collapsed}
-      >
-        <span className="realm-browser-home__section-caret" aria-hidden="true">
-          {collapsed ? "▸" : "▾"}
-        </span>
-        <h3>{title}</h3>
-      </button>
-      {!collapsed && <div className="realm-browser-home__section-body">{children}</div>}
-    </section>
-  );
-}
-
 // Now that the indexer's GraphQL endpoint sends real CORS headers
 // (confirmed live 2026-07-25 — see rpc/src/indexer.ts), "Recently deployed"
 // is backed by a real, complete listing (sdk.indexer.listRealms) rather
@@ -672,108 +637,6 @@ function useIndexerRealms(indexerConfigured: boolean) {
     queryFn: async () => (await sdk.indexer.listRealms()).data,
     enabled: indexerConfigured,
   });
-}
-
-/** Absent rather than empty when you have no favorites.
- *
- * An empty "Favorites" heading above four populated sections reads as
- * something broken, and the star on the toolbar is where the feature is
- * discovered — not a placeholder here. */
-function FavoritesSection({ onOpen }: { onOpen: (packagePath: string) => void }) {
-  const sdk = useSdk();
-  const networkId = sdk.networks.getActive().id;
-  const favorites = useFavoriteRealms();
-  // Called unconditionally: hooks cannot sit behind the early return below,
-  // and both queries are shared with apps that may already have run them.
-  // `scanned` comes from the hook rather than being derived here: the rows and
-  // the caption below both need it, and deriving it twice is exactly how they
-  // came to contradict each other in production.
-  const { byPath, oldestScanned, scanned, indexerConfigured } = useFavoriteActivity();
-  if (favorites.length === 0) return null;
-
-  return (
-    <CollapsibleSection id="favorites" title={`★ Favorites (${favorites.length})`}>
-      <ul className="realm-browser-home__list">
-        {favorites.map((favorite) => (
-          <li key={favorite.packagePath}>
-            <button type="button" onClick={() => onOpen(favorite.packagePath)}>
-              {favorite.label}
-              <span className="realm-browser-home__path">
-                {favorite.packagePath}
-                <FavoriteActivityNote
-                  activity={byPath.get(favorite.packagePath)}
-                  scanned={scanned}
-                />
-              </span>
-            </button>
-            <button
-              type="button"
-              className="realm-browser-home__unfavorite"
-              aria-label={`Remove ${favorite.packagePath} from favorites`}
-              title="Remove from favorites"
-              onClick={() =>
-                void toggleFavorite(sdk, networkId, favorite.packagePath, favorite.label)
-              }
-            >
-              ×
-            </button>
-          </li>
-        ))}
-      </ul>
-      {/* AUD-047 again: both sources are windowed, so "nothing recent" means
-          "not in the blocks we looked at", never "never". Saying how far back
-          that reached is the difference between an honest blank and an
-          implied claim the data cannot support. */}
-      {indexerConfigured ? (
-        scanned &&
-        oldestScanned !== null && (
-          <p className="state-line">
-            Activity seen since block #{formatNumber(oldestScanned)}. Anything older is outside
-            the window scanned here — open a realm for its full history.
-          </p>
-        )
-      ) : (
-        <p className="state-line">
-          {sdk.networks.getActive().name} has no indexer, so there is nothing to report about
-          recent activity on these.
-        </p>
-      )}
-    </CollapsibleSection>
-  );
-}
-
-/** The one line that turns a bookmark list into a watchlist.
- *
- * Deliberately says the HEIGHT rather than "2 hours ago": a block height is
- * the only honest timestamp for a chain mutation, and the same rule the
- * change badge already follows.
- *
- * Absent, not zeroed, when there is nothing to say. A row reading "0 calls"
- * for a realm whose activity is simply older than the window would be
- * asserting something the scan cannot know. */
-function FavoriteActivityNote({
-  activity,
-  scanned,
-}: {
-  activity?: { lastHeight: number; callCount: number };
-  scanned: boolean;
-}) {
-  if (!scanned) return null;
-  if (!activity) {
-    return <span className="realm-browser-home__quiet"> · quiet</span>;
-  }
-  const calls =
-    activity.callCount > 0
-      ? `${formatNumber(activity.callCount)} ${activity.callCount === 1 ? "call" : "calls"}`
-      : // Reached only via its own events: it was not called directly in the
-        // window, which is normal for a library other realms lean on.
-        "events";
-  return (
-    <span className="realm-browser-home__active">
-      {" "}
-      · active #{formatNumber(activity.lastHeight)} · {calls}
-    </span>
-  );
 }
 
 /** How much of a package path the home lists can show before shortening it.
