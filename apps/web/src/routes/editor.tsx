@@ -4,6 +4,7 @@ import { useSdk } from "../sdk-context";
 import { CodeEditor } from "../shell/code-editor-lazy";
 import { GNO_TEMPLATES, type GnoTemplate } from "../gno-templates";
 import { ErrorState } from "../shell/error-state";
+import { EmptyState } from "../shell/empty-state";
 import { useEditorSignalStore } from "../shell/editor-store";
 
 const AUTOSAVE_DELAY_MS = 600;
@@ -255,10 +256,10 @@ export function Editor() {
           </>
         ) : (
           <div className="editor-window__empty">
-            <p className="state-line">No scripts yet — start from a template or a blank file.</p>
-            <button type="button" onClick={() => setShowTemplates(true)}>
-              + New script
-            </button>
+            <EmptyState
+              message="No scripts yet. Start one from a template or a blank file."
+              action={{ label: "+ New script", onClick: () => setShowTemplates(true) }}
+            />
           </div>
         )}
       </div>

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSdk } from "../sdk-context";
 import { useRecentActivity } from "../use-recent-activity";
 import { ErrorState } from "../shell/error-state";
+import { EmptyState } from "../shell/empty-state";
 import { openInRealmTab } from "../shell/open-in-realm-tab";
 import { focusOrReopen } from "../shell/open-ref";
 import { formatNumber } from "../format-number";
@@ -128,9 +129,20 @@ export function DiscoverPackages({ kind = "realm" }: { kind?: Extract<PackageKin
         <span className="state-line">{formatNumber(paths.length)} {copy.noun}</span>
       </div>
       {sorted.length === 0 ? (
-        <p className="state-line">
-          {copy.empty} &ldquo;{filter}&rdquo;.
-        </p>
+        // An empty chain and a filter that matches nothing are different
+        // problems: only the second has a next step.
+        filter.trim() ? (
+          <EmptyState
+            message={
+              <>
+                {copy.empty} &ldquo;{filter.trim()}&rdquo;.
+              </>
+            }
+            action={{ label: "Clear filter", onClick: () => setFilter("") }}
+          />
+        ) : (
+          <EmptyState message={`No ${copy.noun} are deployed on ${sdk.networks.getActive().name} yet.`} />
+        )
       ) : (
         <table className="data-table">
           <thead>

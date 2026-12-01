@@ -6,6 +6,7 @@ import { useShellStore } from "../store";
 import { openRef } from "../shell/open-ref";
 import { useResolveUser } from "../use-resolve-user";
 import { ErrorState } from "../shell/error-state";
+import { EmptyState } from "../shell/empty-state";
 import { useWalletStore } from "../shell/wallet-store";
 import {
   registerUsernameIntent,
@@ -394,7 +395,18 @@ export function Users() {
           onRetry={() => void refetchLookup()}
         />
       ) : !result?.found ? (
-        <p className="state-line">No registered user matches &ldquo;{query}&rdquo;.</p>
+        <EmptyState
+          message={<>No registered user matches &ldquo;{query}&rdquo;.</>}
+          action={{
+            // Back to the recently-looked-up list, which is where a second
+            // try usually starts.
+            label: "Clear search",
+            onClick: () => {
+              setDraft("");
+              setQuery(null);
+            },
+          }}
+        />
       ) : (
         <dl className="account-fields">
           <dt>Username</dt>

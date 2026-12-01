@@ -4,6 +4,13 @@ Notable user-facing changes to Gnomputer, most recent first. Dated by when
 they landed on `main`, not by PR number. The in-app "new version available"
 banner links here.
 
+- Empty windows say what is missing and offer the next step. A filter or
+  search that matches nothing in Realms, Libraries, Validators, Transactions,
+  Accounts and Users now has a button to clear it. An empty Editor offers a new
+  script, and a network with no Gnockpit points you to its settings. The
+  Transactions window no longer says it is watching the chain when the real
+  problem is a filter hiding every row.
+
 - Favourites tell you which of them moved. A starred realm now shows when it
   was last touched and how many recent calls it saw — so the list answers
   "what should I look at today?" instead of just being bookmarks. It counts

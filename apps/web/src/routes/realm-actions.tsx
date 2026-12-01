@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSdk } from "../sdk-context";
 import { useRealmSymbols } from "../use-realm-symbols";
 import { ErrorState } from "../shell/error-state";
+import { EmptyState } from "../shell/empty-state";
 import { gnowebTxLink } from "../shell/gnoweb-links";
 import { QrCode } from "../shell/qr-code";
 
@@ -47,7 +48,7 @@ export function RealmActions({ packagePath }: { packagePath: string }) {
         </p>
       )}
       {actions.length === 0 ? (
-        <p className="state-line">No realm-mutating functions were found in this package.</p>
+        <EmptyState message="This package has no exported functions that change realm state, so there is nothing to call." />
       ) : (
         <ul className="realm-actions__list">
           {actions.map((a) => {

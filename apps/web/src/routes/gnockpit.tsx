@@ -3,6 +3,8 @@ import { useNetworkStatus } from "../shell/use-network-status";
 import { useSdk } from "../sdk-context";
 import { Freshness } from "../shell/freshness";
 import { ErrorState } from "../shell/error-state";
+import { EmptyState } from "../shell/empty-state";
+import { openSettings } from "../shell/open-settings";
 import { openGnockpitEmbed } from "../shell/open-gnockpit-embed";
 import { formatNumber } from "../format-number";
 
@@ -67,7 +69,10 @@ export function Gnockpit() {
       {network.gnockpitUrl ? (
         <GnockpitLinks gnockpitUrl={network.gnockpitUrl} />
       ) : (
-        <p className="state-line">No Gnockpit instance configured for {network.name}.</p>
+        <EmptyState
+          message={`${network.name} has no Gnockpit URL configured.`}
+          action={{ label: "Network settings", onClick: () => openSettings("network") }}
+        />
       )}
     </div>
   );

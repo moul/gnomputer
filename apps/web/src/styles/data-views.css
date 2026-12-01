@@ -55,6 +55,13 @@
   color: var(--bg);
 }
 
+/* EmptyState's next step: placed like the retry button, coloured like any
+   other button, since nothing has gone wrong. */
+.state-line__action {
+  display: block;
+  margin-top: var(--space-2);
+}
+
 .freshness {
   margin: 0 0 var(--space-3);
   font-size: 11px;

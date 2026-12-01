@@ -5,6 +5,7 @@ import { useLiveEvents } from "../use-live-events";
 import { openRef } from "../shell/open-ref";
 import { formatNumber } from "../format-number";
 import { ErrorState } from "../shell/error-state";
+import { EmptyState } from "../shell/empty-state";
 import { LiveFeedStatus } from "../shell/live-feed-status";
 
 interface RenderableEvent {
@@ -80,7 +81,8 @@ function RecentEvents() {
     );
   }
   if (events.length === 0) {
-    return <p className="state-line">No recent events found.</p>;
+    // No action: the live feed right below is already the next step.
+    return <EmptyState message="No events in recent chain history. New ones will appear below as they happen." />;
   }
   return <EventList events={events} />;
 }

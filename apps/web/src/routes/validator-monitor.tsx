@@ -4,6 +4,7 @@ import { useSdk } from "../sdk-context";
 import { Linkified } from "../shell/linkify";
 import { Freshness } from "../shell/freshness";
 import { ErrorState } from "../shell/error-state";
+import { EmptyState } from "../shell/empty-state";
 import { openGnockpitEmbed } from "../shell/open-gnockpit-embed";
 import { formatNumber } from "../format-number";
 import type { ValidatorInfo } from "@gnomputer/app-sdk";
@@ -94,8 +95,13 @@ export function ValidatorMonitor() {
           </span>
         )}
       </div>
-      {sorted.length === 0 ? (
-        <p className="state-line">No validators match &ldquo;{filter}&rdquo;.</p>
+      {sorted.length === 0 && !filter.trim() ? (
+        <EmptyState message={`This node reports no validators at height #${formatNumber(data.height)}.`} />
+      ) : sorted.length === 0 ? (
+        <EmptyState
+          message={<>No validator address contains &ldquo;{filter.trim()}&rdquo;.</>}
+          action={{ label: "Clear filter", onClick: () => setFilter("") }}
+        />
       ) : (
         <table className="data-table">
           <thead>

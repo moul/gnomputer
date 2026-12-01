@@ -5,6 +5,7 @@ import { useLiveTransactions } from "../use-live-transactions";
 import { openRef } from "../shell/open-ref";
 import { Freshness } from "../shell/freshness";
 import { ErrorState } from "../shell/error-state";
+import { EmptyState } from "../shell/empty-state";
 import { formatNumber } from "../format-number";
 import { LiveFeedStatus } from "../shell/live-feed-status";
 
@@ -52,16 +53,28 @@ function useSortedFilteredRows(rows: Row[], filter: string) {
 function TransactionTable({
   rows,
   filter,
+  onClearFilter,
   // Only the live variant can be "unreachable" mid-stream; the indexer
   // variant surfaces its own errors through react-query.
   isError = false,
 }: {
   rows: Row[];
   filter: string;
+  onClearFilter: () => void;
   isError?: boolean;
 }) {
   const { sorted, toggleSort, sortIndicator } = useSortedFilteredRows(rows, filter);
 
+  // There are transactions, the filter hides all of them. Saying "watching
+  // the chain" here suggested more might arrive, when the fix is the filter.
+  if (sorted.length === 0 && rows.length > 0) {
+    return (
+      <EmptyState
+        message={<>No transaction touches a package matching &ldquo;{filter.trim()}&rdquo;.</>}
+        action={{ label: "Clear filter", onClick: onClearFilter }}
+      />
+    );
+  }
   if (sorted.length === 0) {
     return (
       <LiveFeedStatus isError={isError} watching="Watching the chain for transactions…" />
@@ -173,7 +186,7 @@ function IndexerTransactionExplorer() {
         </p>
       ) : (
         <>
-          <TransactionTable rows={rows} filter={filter} />
+          <TransactionTable rows={rows} filter={filter} onClearFilter={() => setFilter("")} />
           <Freshness dataUpdatedAt={dataUpdatedAt} source={transactionsEnvelope?.source} />
         </>
       )}
@@ -204,7 +217,12 @@ function LiveTransactionExplorer() {
         />
         <span className="state-line">{transactions.length} seen this session</span>
       </div>
-      <TransactionTable rows={transactions} filter={filter} isError={isError} />
+      <TransactionTable
+        rows={transactions}
+        filter={filter}
+        onClearFilter={() => setFilter("")}
+        isError={isError}
+      />
       <p className="state-line">
         No indexer configured for this network — showing only transactions seen live since this
         window opened, not a complete history.

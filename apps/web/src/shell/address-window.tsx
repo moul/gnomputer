@@ -6,6 +6,7 @@ import { useResolveUser } from "../use-resolve-user";
 import { Freshness } from "./freshness";
 import { Window } from "./window";
 import { ErrorState } from "./error-state";
+import { EmptyState } from "./empty-state";
 import { useAddressWindowStore } from "./address-window-store";
 import { useStorePersistence } from "./use-store-persistence";
 import { gnowebAddressUrl, mygnoscanAddressUrl } from "./gnoweb-links";
@@ -40,7 +41,8 @@ export function AddressWindow() {
             <AddressContent address={account.address} />
           </div>
         ) : (
-          <p className="state-line">No address selected yet — look one up above.</p>
+          // No action: the next step is the lookup box directly above.
+          <EmptyState message="No account open yet. Look one up by username or address above." />
         )}
       </div>
     </Window>
@@ -92,7 +94,16 @@ function AddressLookupForm({ onResolved }: { onResolved: (address: string) => vo
         <ErrorState message={`Could not look up "${query}"`} error={error} onRetry={() => void refetch()} />
       )}
       {result && !result.found && (
-        <p className="state-line">No registered user or address matches &ldquo;{query}&rdquo;.</p>
+        <EmptyState
+          message={<>No registered user or address matches &ldquo;{query}&rdquo;.</>}
+          action={{
+            label: "Clear search",
+            onClick: () => {
+              setDraft("");
+              setQuery(null);
+            },
+          }}
+        />
       )}
     </form>
   );
