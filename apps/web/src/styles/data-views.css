@@ -393,6 +393,12 @@
   word-break: break-all;
 }
 
+/* Sits under the block's fields in a column layout, where a button would
+   otherwise stretch to the full width of the pane. */
+.block-explorer__open-in-explorer {
+  align-self: flex-start;
+}
+
 .block-explorer__latest-toggle {
   font-size: 12px;
   color: var(--text-dim);

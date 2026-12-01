@@ -11,6 +11,7 @@ import { Linkified } from "../shell/linkify";
 import { Freshness } from "../shell/freshness";
 import { ErrorState } from "../shell/error-state";
 import { openExplorer } from "../shell/open-explorer";
+import { explorerBlockUrl, explorerTxUrl } from "../shell/gnoweb-links";
 import { formatNumber, formatGnotAmount } from "../format-number";
 import { BlockStrip } from "./block-strip";
 import { LiveFeedStatus } from "../shell/live-feed-status";
@@ -42,7 +43,18 @@ export function isQuietChain(blocks: { numTxs: number }[]): boolean {
  * of what the transaction actually did, and is simply absent on a network
  * without one, which is why every part of it is guarded rather than
  * assumed. */
-function BlockTxRow({ tx, detail }: { tx: BlockTxResult; detail?: IndexerBlockTx }) {
+function BlockTxRow({
+  tx,
+  detail,
+  explorerUrl,
+}: {
+  tx: BlockTxResult;
+  detail?: IndexerBlockTx;
+  explorerUrl?: string;
+}) {
+  // Only with a hash: the explorer addresses a transaction by it, and the
+  // RPC path alone never supplies one.
+  const txExplorerUrl = explorerUrl && detail?.hash ? explorerTxUrl(explorerUrl, detail.hash) : null;
   return (
     <li className="event-list__row">
       <div className="event-list__head">
@@ -178,6 +190,15 @@ function BlockTxRow({ tx, detail }: { tx: BlockTxResult; detail?: IndexerBlockTx
           </span>
         )}
       </dl>
+      {txExplorerUrl && (
+        <button
+          type="button"
+          className="block-tx__explorer"
+          onClick={() => openExplorer(txExplorerUrl)}
+        >
+          Open in explorer
+        </button>
+      )}
     </li>
   );
 }
@@ -447,6 +468,15 @@ export function BlockExplorer() {
                 <dt>Validators hash</dt>
                 <dd>{block.validatorsHashHex || "(empty)"}</dd>
               </dl>
+              {explorerUrl && (
+                <button
+                  type="button"
+                  className="block-explorer__open-in-explorer"
+                  onClick={() => openExplorer(explorerBlockUrl(explorerUrl, block.height))}
+                >
+                  Open in explorer
+                </button>
+              )}
               {block.numTxs > 0 && (
                 <ul className="event-list block-explorer__txs">
                   {blockEvents
@@ -455,6 +485,7 @@ export function BlockExplorer() {
                           key={tx.txIndex}
                           tx={tx}
                           detail={detailByIndex.get(tx.txIndex)}
+                          explorerUrl={explorerUrl}
                         />
                       ))
                     : (

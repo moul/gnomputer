@@ -155,6 +155,11 @@
   white-space: normal !important;
 }
 
+.block-tx__explorer {
+  margin-top: var(--space-2);
+  font-size: 11px;
+}
+
 .block-tx__error {
   margin: var(--space-2) 0 0;
   font-size: 11px;
