@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useSdk } from "../sdk-context";
 import { useTrailRecorder } from "../use-trail-recorder";
 import { ErrorState } from "../shell/error-state";
+import { EmptyState } from "../shell/empty-state";
+import { focusOrReopen } from "../shell/open-ref";
 import { CodeEditor } from "../shell/code-editor-lazy";
 import { forkFile } from "../shell/fork-script";
 import { openInRealmTab } from "../shell/open-in-realm-tab";
@@ -61,7 +63,12 @@ export function SourceExplorer({ packagePath, windowId }: { packagePath: string;
   const error = filesError ?? sourceError;
 
   if (!hasPackage) {
-    return <p className="state-line">Open a realm to see its source.</p>;
+    return (
+      <EmptyState
+        message="No realm open, so there is no source to show."
+        action={{ label: "Browse realms", onClick: () => focusOrReopen("realms") }}
+      />
+    );
   }
   if (error) {
     return (

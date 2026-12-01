@@ -1,5 +1,6 @@
 import { useRealmSymbols } from "../use-realm-symbols";
 import { ErrorState } from "../shell/error-state";
+import { EmptyState } from "../shell/empty-state";
 import type { ExportedSymbol } from "@gnomputer/app-sdk";
 
 // A godoc-style reference generated from the package's own source: every
@@ -29,7 +30,7 @@ export function RealmDocs({ packagePath }: { packagePath: string }) {
   const funcs = symbols.filter((s) => s.kind === "func");
 
   if (symbols.length === 0) {
-    return <p className="state-line">No exported types or functions were found in this package.</p>;
+    return <EmptyState message="This package exports no types or functions, so there is nothing to document." />;
   }
 
   return (
