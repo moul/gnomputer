@@ -256,6 +256,11 @@
   gap: 1px;
 }
 
+.island-menu__list--suggested {
+  max-height: min(20rem, 55dvh);
+  overflow-y: auto;
+}
+
 .island-menu__list button {
   display: flex;
   align-items: center;

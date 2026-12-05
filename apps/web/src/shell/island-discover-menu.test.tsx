@@ -1,9 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { InvalidPkgPathError, type GnomputerSDK } from "@gnomputer/app-sdk";
 import { SdkProvider } from "../sdk-context";
+import { useShellStore } from "../store";
 import { IslandDiscoverMenu } from "./island-discover-menu";
+import { openRef } from "./open-ref";
+
+vi.mock("./open-ref", () => ({ focusOrReopen: vi.fn(), openRef: vi.fn() }));
 
 vi.mock("./dedicated-apps", () => ({
   DEDICATED_APPS: [
@@ -54,14 +58,54 @@ function renderMenu() {
 beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   openDedicatedApp.mockClear();
+  vi.mocked(openRef).mockClear();
+  useShellStore.setState({ activeNetworkId: "mainnet", networkHydrated: true });
   queryFileCalls = 0;
 });
 
 afterEach(() => {
   cleanup();
+  const { activeNetworkId, networkHydrated } = useShellStore.getInitialState();
+  useShellStore.setState({ activeNetworkId, networkHydrated });
 });
 
 describe("IslandDiscoverMenu", () => {
+  it("waits for network hydration before showing suggestions", () => {
+    queryFile = async () => "source";
+    useShellStore.setState({ networkHydrated: false });
+    renderMenu();
+    expect(screen.queryByRole("button", { name: "Suggested apps" })).toBeNull();
+    act(() => useShellStore.setState({ networkHydrated: true }));
+    expect(screen.getByRole("button", { name: "Suggested apps" })).toBeTruthy();
+  });
+
+  it("keeps focus on Back and the entry, and opens a suggestion as a Browser realm", () => {
+    queryFile = async () => "source";
+    renderMenu();
+
+    const entry = screen.getByRole("button", { name: "Suggested apps" });
+    fireEvent.click(entry);
+    const back = screen.getByRole("button", { name: "Back to Discover" });
+    expect(document.activeElement).toBe(back);
+    fireEvent.click(back);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Suggested apps" }));
+    fireEvent.click(entry);
+    fireEvent.click(screen.getByRole("button", { name: "GovDAO" }));
+    expect(openRef).toHaveBeenCalledWith("gno://_/realm/gno.land/r/gov/dao");
+  });
+
+  it("returns to the existing actions if the active network has no suggestions", () => {
+    queryFile = async () => "source";
+    renderMenu();
+    fireEvent.click(screen.getByRole("button", { name: "Suggested apps" }));
+    expect(screen.getByRole("button", { name: "GovDAO" })).toBeTruthy();
+
+    act(() => useShellStore.setState({ activeNetworkId: "gnodev" }));
+    expect(screen.queryByRole("button", { name: "Suggested apps" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "GovDAO" })).toBeNull();
+    expect(screen.getByRole("button", { name: /Users/ })).toBeTruthy();
+  });
+
   it("does not show a dedicated app's entry while its realm check is pending", () => {
     queryFile = () => new Promise(() => {});
     renderMenu();
