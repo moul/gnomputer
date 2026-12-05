@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { ISLAND_CLEARANCE_PX } from "../src/shell/viewport";
 import { openApp } from "./open-app";
 
 /** The spec's own promise for a first visit (§7.1): a live workspace, an
@@ -69,24 +70,25 @@ test("guest identity is explained in Settings, still without a wallet", async ({
   ).toBeVisible();
 });
 
-test("the launch state is in the same place every time", async ({ page }) => {
-  // Windows a user opens are scattered deliberately, but a launch state that
-  // moves a few dozen pixels on every load is not a launch state (AUD-009).
-  // Reads the inline style, which comes straight from the window store,
-  // rather than the painted box: the open animation means a bounding box
-  // measured immediately is mid-flight and differs run to run for reasons
-  // that have nothing to do with placement.
-  const placement = () =>
-    page.locator("#window-realm").evaluate((el) => {
-      const style = (el as HTMLElement).style;
-      return { left: style.left, top: style.top, width: style.width, height: style.height };
+test("the Browser keeps its launch geometry across reload", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const browser = page.locator("#window-realm");
+
+  const readSettledGeometry = async () => {
+    await expect(browser).toBeVisible();
+    // The Browser starts at 0px and reclamps below the island.
+    await expect(browser).toHaveCSS("top", `${ISLAND_CLEARANCE_PX}px`);
+    return browser.evaluate((element) => {
+      const { left, top, width, height } = (element as HTMLElement).style;
+      return { left, top, width, height };
     });
+  };
 
   await page.goto("/");
-  const first = await placement();
+  const first = await readSettledGeometry();
+
   await page.reload();
-  await page.waitForSelector("#window-realm");
-  expect(await placement()).toEqual(first);
+  expect(await readSettledGeometry()).toEqual(first);
 });
 
 /** The guide offers four things to DO, not four things to read. Each has to
