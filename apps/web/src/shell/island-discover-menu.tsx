@@ -1,8 +1,12 @@
-import { focusOrReopen } from "./open-ref";
+import { useState } from "react";
+import { focusOrReopen, openRef } from "./open-ref";
 import { openExplorer } from "./open-explorer";
 import { openDedicatedApp } from "./open-dedicated-app";
 import { useAvailableDedicatedApps } from "./use-available-dedicated-apps";
+import { useIslandPopoverStore } from "./island-popover-store";
+import { suggestedRealmRef, suggestedRealmsFor } from "./suggested-realms";
 import { useSdk } from "../sdk-context";
+import { useShellStore } from "../store";
 
 // Discover isn't a real app of its own — each of these is a genuinely
 // independent app/window (app-registry.ts, hiddenFromIsland: true), just
@@ -39,14 +43,56 @@ function gnoscanUrl(chainId: string): string {
 }
 
 export function IslandDiscoverMenu() {
-  const sdk = useSdk();
-  const network = sdk.networks.getActive();
-  const explorerUrl = network.explorerUrl;
-  const dedicatedApps = useAvailableDedicatedApps();
+  const activeNetworkId = useShellStore((s) => (s.networkHydrated ? s.activeNetworkId : null));
+  const suggested = activeNetworkId ? suggestedRealmsFor(activeNetworkId) : [];
+  const [showSuggested, setShowSuggested] = useState(false);
+  const inSuggested = showSuggested && suggested.length > 0;
 
   return (
     <div className="island-menu">
-      <p className="island-menu__title">Discover</p>
+      <p className="island-menu__title">{inSuggested ? "Suggested apps" : "Discover"}</p>
+      {suggested.length > 0 && (
+        // Keep the same button focused as it changes between entry and Back.
+        <button
+          type="button"
+          className="island-menu__action"
+          onClick={(event) => {
+            event.currentTarget.focus();
+            setShowSuggested(!showSuggested);
+          }}
+        >
+          {inSuggested ? "Back to Discover" : "Suggested apps"}
+        </button>
+      )}
+      {inSuggested ? (
+        <ul className="island-menu__list island-menu__list--suggested">
+          {suggested.map((realm) => (
+            <li key={realm.path}>
+              <button
+                type="button"
+                onClick={() => {
+                  useIslandPopoverStore.getState().setOpenId(null);
+                  openRef(suggestedRealmRef(realm));
+                }}
+              >
+                {realm.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <DiscoverActions />
+      )}
+    </div>
+  );
+}
+
+function DiscoverActions() {
+  const { explorerUrl, chainId } = useSdk().networks.getActive();
+  const dedicatedApps = useAvailableDedicatedApps();
+
+  return (
+    <>
       {DISCOVER_ITEMS.map((item) => (
         <button
           key={item.id}
@@ -76,7 +122,7 @@ export function IslandDiscoverMenu() {
       <button
         type="button"
         className="island-menu__action"
-        onClick={() => window.open(gnoscanUrl(network.chainId), "_blank", "noopener,noreferrer")}
+        onClick={() => window.open(gnoscanUrl(chainId), "_blank", "noopener,noreferrer")}
       >
         🔎 gnoscan ↗
       </button>
@@ -94,6 +140,6 @@ export function IslandDiscoverMenu() {
           {app.icon} {app.label} {app.external ? "↗" : "→"}
         </button>
       ))}
-    </div>
+    </>
   );
 }
